@@ -95,12 +95,16 @@ if not os.path.isfile(arquivo_powerup):
     arquivo_powerup = os.path.join(pasta, "morte.wav")
 som_powerup = mixer.Sound(arquivo_powerup)
 som_bloco = mixer.Sound(os.path.join(pasta, "bloco.wav"))
+som_caida = mixer.Sound(os.path.join(pasta, "chute.mp3"))
+som_final = mixer.Sound(os.path.join(pasta, "flagpole.mp3"))
 
 som_salto.set_volume(0.4)
 som_moeda.set_volume(0.5)
 som_chute.set_volume(0.6)
 som_powerup.set_volume(0.5)
+som_caida.set_volume(0.5)
 som_bloco.set_volume(0.5)
+som_final.set_volume(0.6)
 
 
 # Mapa, colisores e cenário
@@ -648,7 +652,7 @@ def atualizar_poder(touches):
 
 
 def atualizar_projeteis():
-    global flavio_vivo, palmier_vivo
+    global flavio_vivo, palmier_vivo, lula_viva
     for projetil in projeteis[:]:
         projetil.atualizar(colisores, largura_mapa)
         if flavio_vivo and projetil.ativo and projetil.rect.colliderect(flavio):
@@ -656,6 +660,9 @@ def atualizar_projeteis():
             projetil.ativo = False
         if palmier_vivo and projetil.ativo and projetil.rect.colliderect(palmier):
             palmier_vivo = False
+            projetil.ativo = False
+        if lula_viva and projetil.ativo and projetil.rect.colliderect(lula):
+            lula_viva = False
             projetil.ativo = False
         if not projetil.ativo:
             projeteis.remove(projetil)
@@ -768,6 +775,7 @@ def chegou_a_meta():
     return mario.colliderect(mastro)
 
 
+
 # Interface: menu, tela final e placar
 # ----------------------------------------------------------------------
 
@@ -833,6 +841,8 @@ while True:
         continue
     if estado == 'final':
         # Seu colega pode substituir este painel pela tela final.
+        mixer.music.play(0)
+        som_final.play()
         painel('Chegou à bandeira!', [f'Moedas: {pieces}', 'Enter para sair'])
         display.flip()
         continue
@@ -841,6 +851,8 @@ while True:
     en_mouvement = mover_mario(touches)
     atualizar_poder(touches)
     caiu = mario.top > altura_extra + ALTURA
+    if caiu:
+        som_caida.play()
     coletar_moedas()
     mover_inimigos()
     atualizar_projeteis()
