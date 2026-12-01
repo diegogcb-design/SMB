@@ -784,16 +784,15 @@ police = font.Font(None, 48)   # police pour afficher le compteur de pieces
 police_poder = font.Font(None, 32)   # police plus petite pour le message du pouvoir
 
 
-def painel(titulo, linhas):
-    caixa = Rect(120, 174, 660, 250)
-    draw.rect(screen, (23, 42, 54), caixa, border_radius=12)
-    draw.rect(screen, (255, 205, 57), caixa, 3, border_radius=12)
+def painel(titulo, linhas):                                        # affiche un panneau avec un titre et plusieurs lignes de texte
+    caixa = Rect(120, 174, 660, 250)                               # définit le rectangle du panneau (position x, position y, largeur, hauteur)
+    draw.rect(screen, (23, 42, 54), caixa, border_radius=12)       # dessine le fond du panneau en bleu foncé avec des coins arrondis
+    draw.rect(screen, (255, 205, 57), caixa, 3, border_radius=12)  # dessine une bordure jaune de 3 pixels autour du panneau
     for i, linha in enumerate([titulo, *linhas]):
         fonte = police if i == 0 else police_poder
-        cor = (255, 215, 65) if i == 0 else (255, 255, 255)
+        cor = ("yellow") if i == 0 else ("white")                   
         texto = fonte.render(linha, True, cor)
         screen.blit(texto, texto.get_rect(center=(caixa.centerx, caixa.top + 52 + 46*i)))
-
 
 def desenhar_placar():
     texte = police.render('Moedas : ' + str(pieces), True, (255, 255, 255))
@@ -835,8 +834,7 @@ while True:
 
     if estado == 'inicio':
         screen.blit(fundo_rio, (0, 0))
-        painel('Mario no Rio', ['Setas para mover e pular   |   F para chutar',
-                               'Chegue à bandeira brasileira', 'Enter para jogar'])
+        painel('Mario no Rio', ['Setas para mover e pular   |   F para chutar', 'Chegue à bandeira brasileira', 'Enter para jogar'])
         display.flip()
         continue
     if estado == 'final':
