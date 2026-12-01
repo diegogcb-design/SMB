@@ -153,6 +153,14 @@ largura_mapa = max(len(linha) for linha in mapa) * TILE_SIZE
 # As dez linhas de baixo formam a faixa de jogo original.
 altura_extra = max(0, len(mapa) - 10) * TILE_SIZE
 
+def reconstruire_colisores():               # reconstruit la liste des blocs solides apres un game over
+    colisores.clear()
+    for i in range(len(mapa)):
+        for j in range(len(mapa[i])):
+            if mapa[i][j] in blocos_solidos:
+                colisores.append(
+                    Rect(j * TILE_SIZE, i * TILE_SIZE, TILE_SIZE, TILE_SIZE)
+                )
 
 ceu_alto = transform.scale(fundo_rio.subsurface((0, 0, fundo_rio.get_width(), 1)),
                            (fundo_rio.get_width(), max(1, altura_extra // 3 + 1)))
@@ -399,6 +407,11 @@ def mover_mario(touches):
                         bolas_colecionaveis.append(
                             BolaColecionavel(bloc.x, bloc.y, frames_bola)
                         )
+                    elif mapa[linha][coluna] == 'B':
+                        blocos_quebrados.add((linha, coluna))
+                        mapa[linha][coluna] = ' '
+                        som_bloco.play()
+                        colisores.remove(bloc)
 
             mario.top = limite
 
@@ -607,6 +620,7 @@ frames_bola = carregar_bola()   # images animees du ballon
 
 bolas_colecionaveis = []        # ballons sortis des blocs '?' (a ramasser)
 blocos_usados = set()           # blocs '?' deja frappes (ligne, colonne)
+blocos_quebrados = set()        # blocs 'B' deja frappes (ligne, colonne) 
 
 tem_poder_bola = False          # True quand Mario a ramasse un ballon
 projeteis = []                  # ballons tires par Mario
@@ -708,8 +722,6 @@ def perder_vida():
     pieces = 0
     tem_poder_bola = False          # Mario perd le pouvoir
     # Reativa os blocos de poder depois de perder uma vida.
-    for linha, coluna in blocos_usados:
-        mapa[linha][coluna] = 'Q'
     blocos_usados.clear()
     bolas_colecionaveis.clear()
     projeteis.clear()               # les ballons tires disparaissent
@@ -727,8 +739,10 @@ def perder_vida():
         checkpoints_actives = []
         moedas = moedas_depart[:]
         mapa = [list(linha) for linha in mapa_original]   # les blocs '?' reviennent
+        blocos_quebrados.clear()
         blocos_usados.clear()
         bolas_colecionaveis.clear()
+        reconstruire_colisores()
 
 
 # Bandeira e condição de vitória
